@@ -26,4 +26,4 @@ jobs:
       - name: Lint
         run: ruff check src tests examples
       - name: Test
-        run: pytest -q
+        run: python -m pytest -q
