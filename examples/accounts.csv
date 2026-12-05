@@ -1,0 +1,4 @@
+name,address,userName,platformId,safeName,secretType,automaticManagementEnabled
+payroll-db-svc,db-payroll.lab.example,payroll_svc,UnixSSH,App_Payroll,password,true
+payroll-os-breakglass,unix-payroll-01.lab.example,root,UnixSSH,Unix_BreakGlass,password,true
+win-scheduler,win-batch-01.lab.example,svc_scheduler,WinServerLocal,Windows_Schedulers,password,true
