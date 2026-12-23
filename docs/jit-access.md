@@ -49,27 +49,9 @@ These presets are not a copy of a PVWA factory template. A real Safe also has CP
 
 ## Sequence
 
-```mermaid
-sequenceDiagram
-    participant Op as Operator
-    participant CLI as pam-patterns
-    participant PVWA as PVWA
-    participant PSM as PSM
-    participant CPM as CPM
+![Just-in-time privileged access sequence](diagrams/jit-access-sequence.png)
 
-    Op->>CLI: grant Ops-Tier1 on Unix_BreakGlass for 4h
-    CLI->>PVWA: POST /API/auth/Cyberark/Logon/
-    PVWA-->>CLI: session token
-    CLI->>PVWA: POST /API/Safes/Unix_BreakGlass/Members/ (operator-use, expiration)
-    PVWA-->>CLI: member
-    CLI->>PVWA: POST /API/Auth/Logoff/
-    Op->>PSM: connect, within the window
-    Note over Op,PSM: useAccounts only. The secret is not shown.
-    PSM-->>Op: session on the target
-    Op->>CLI: rotate the account
-    CLI->>PVWA: POST /API/Accounts/{id}/Change/
-    PVWA->>CPM: change to a new random value
-```
+[Editable draw.io source](diagrams/jit-access-sequence.drawio)
 
 Removal is explicit as well as timed. `DELETE /PasswordVault/API/Safes/{safeUrlId}/Members/{memberName}/` drops the member before the timestamp if the work finished early. That is the AC-2(3) side of the same pattern: access ends when the purpose ends, not only when a clock fires.
 
