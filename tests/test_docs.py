@@ -20,13 +20,36 @@ def _load_payroll():
     return module
 
 
+def _assert_diagram(markdown: str, *, png: str, source: str, prefix: str) -> None:
+    assert f"]({prefix}{png})" in markdown
+    assert f"]({prefix}{source})" in markdown
+    assert (ROOT / "docs" / "diagrams" / png).is_file()
+    assert (ROOT / "docs" / "diagrams" / source).is_file()
+    drawio = (ROOT / "docs" / "diagrams" / source).read_text(encoding="utf-8")
+    assert "shape=mxgraph." in drawio
+    assert "http://" not in drawio
+    assert "https://" not in drawio
+
+
 def test_readme_states_the_demo_boundary() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     lowered = readme.lower()
     assert "reference demo" in lowered
     assert "not a cyberark product" in lowered
     assert "not tied to any real environment" in lowered
-    assert "```mermaid" in readme
+    assert "```mermaid" not in readme
+    _assert_diagram(
+        readme,
+        png="jit-safe-membership.png",
+        source="jit-safe-membership.drawio",
+        prefix="docs/diagrams/",
+    )
+    _assert_diagram(
+        readme,
+        png="component-architecture.png",
+        source="component-architecture.drawio",
+        prefix="docs/diagrams/",
+    )
 
 
 def test_assumptions_include_every_verified_endpoint() -> None:
@@ -46,12 +69,24 @@ def test_design_docs_cover_jit_nist_and_diagrams() -> None:
     nist = (ROOT / "docs" / "nist-sp-800-53.md").read_text(encoding="utf-8")
     architecture = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
     assert "membershipExpirationDate" in jit
-    assert "```mermaid" in jit
+    assert "```mermaid" not in jit
+    _assert_diagram(
+        jit,
+        png="jit-access-sequence.png",
+        source="jit-access-sequence.drawio",
+        prefix="diagrams/",
+    )
     for control in ("AC-2", "AC-2(2)", "AC-6", "AC-6(5)", "IA-5", "IA-5(7)", "AU-12", "SC-8"):
         assert control in nist
     assert "Revision 5" in nist
     assert "not an authorization package" in nist
-    assert "```mermaid" in architecture
+    assert "```mermaid" not in architecture
+    for png, source in (
+        ("architecture-layout.png", "architecture-layout.drawio"),
+        ("workload-secret-retrieval.png", "workload-secret-retrieval.drawio"),
+        ("bulk-onboarding.png", "bulk-onboarding.drawio"),
+    ):
+        _assert_diagram(architecture, png=png, source=source, prefix="diagrams/")
 
 
 def test_ci_example_is_not_an_enabled_workflow() -> None:

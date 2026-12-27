@@ -44,7 +44,7 @@ pam-patterns accounts onboard --csv examples/accounts.csv --dry-run
 pam-patterns accounts list --safe App_Payroll
 pam-patterns safes members grant --safe Unix_BreakGlass --member Ops-Tier1 --hours 4
 pam-patterns accounts rotate --id 22_1
-pam-patterns accounts retrieve --id 22_1 --reason "INC0012345 payroll host" 
+pam-patterns accounts retrieve --id 22_1 --reason "INC0012345 payroll host"
 ```
 
 `retrieve` prints the length, not the secret, unless you pass `--reveal`. Revealing writes the secret to stdout. Prefer not to.
@@ -108,30 +108,17 @@ CSV rows become `AccountRequest` values. Leave `secret` empty so Add account omi
 
 Grant is a Safe membership with an expiration and without permission to view the secret. The operator connects with PSM (`useAccounts`) and the secret stays in the Vault. Details, the permission presets, and the sequence diagram are in [docs/jit-access.md](docs/jit-access.md).
 
-```mermaid
-sequenceDiagram
-    participant Op as Operator
-    participant CLI as pam-patterns
-    participant PVWA as PVWA
-    Op->>CLI: grant Ops-Tier1 for 4 hours, operator-use
-    CLI->>PVWA: POST /PasswordVault/API/auth/Cyberark/Logon/
-    CLI->>PVWA: POST /PasswordVault/API/Safes/{safeUrlId}/Members/
-    Note over PVWA: membershipExpirationDate set, retrieveAccounts false
-    CLI->>PVWA: POST /PasswordVault/API/Auth/Logoff/
-```
+![Just-in-time Safe membership sequence](docs/diagrams/jit-safe-membership.png)
+
+[Editable draw.io source](docs/diagrams/jit-safe-membership.drawio)
 
 ## How the pieces fit
 
-```mermaid
-flowchart LR
-    CLI[CLI and sample job] --> Lib[pam_patterns]
-    Lib --> PVWA[PVWA REST]
-    Lib --> CCP[Central Credential Provider]
-    Lib --> Conjur[Conjur authn and secrets]
-    PVWA --> CPM[CPM rotates out of band]
-```
+![How the CLI, library, PVWA, CCP, Conjur, CPM, PSM, and Vault fit together](docs/diagrams/component-architecture.png)
 
-More diagrams are in [docs/architecture.md](docs/architecture.md).
+[Editable draw.io source](docs/diagrams/component-architecture.drawio)
+
+More diagrams are in [docs/architecture.md](docs/architecture.md). The drawings are reference layouts for this client. They are not a network map of a live tenant.
 
 ## Controls
 
